@@ -1,0 +1,15 @@
+# .NET output
+bin/
+obj/
+TestResults/
+
+# Files the tests make, and audio of your own
+.scratch/
+.samples/
+
+# IDE and OS
+.vs/
+.idea/
+*.user
+Thumbs.db
+.DS_Store

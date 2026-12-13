@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Vellum.Vorbis" Version="[1.0.0]" />
+    <!-- Sound output and the Windows decoders. Keep 3.3.0: nuget.org also lists an older line as 22.0.0. -->
+    <PackageVersion Include="NAudio.Wasapi" Version="[3.3.0]" />
+    <!-- Tests only. -->
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+</Project>

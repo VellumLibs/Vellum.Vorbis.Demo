@@ -1,0 +1,16 @@
+<Project>
+  <!-- The demo's own settings. This file also keeps the library's settings, one folder up, from applying here. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Authors>Rathinosk(TM) Entertainment</Authors>
+    <Company>Rathinosk(TM) Entertainment</Company>
+    <Product>Vellum.Vorbis Demo</Product>
+    <Copyright>Copyright (c) 2026 Rathinosk(TM) Entertainment. MIT License.</Copyright>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,47 @@
+# Publishes the Vellum.Vorbis package committed in packages/ to nuget.org. Run by hand only.
+name: Publish Vellum.Vorbis to nuget.org
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, as in packages/, for example 1.0.0. It cannot be replaced afterwards.'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: nuget 
+    permissions:
+      contents: read
+      id-token: write 
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the version and the package
+        run: |
+          if [[ ! "$VERSION" =~ ^[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Only release versions from 1.0.0 are published."
+            exit 1
+          fi
+          if [[ ! -f "packages/Vellum.Vorbis.$VERSION.nupkg" ]]; then
+            echo "::error::packages/Vellum.Vorbis.$VERSION.nupkg is not in the repository."
+            exit 1
+          fi
+
+      - name: Sign in to nuget.org
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "packages/Vellum.Vorbis.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

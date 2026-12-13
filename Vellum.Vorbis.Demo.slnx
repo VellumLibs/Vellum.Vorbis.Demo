@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Vellum.Vorbis.Demo/Vellum.Vorbis.Demo.csproj" />
+  <Project Path="Vellum.Vorbis.Demo.Tests/Vellum.Vorbis.Demo.Tests.csproj" />
+</Solution>
