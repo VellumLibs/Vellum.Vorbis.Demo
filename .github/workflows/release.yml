@@ -1,0 +1,93 @@
+# Builds the demo for Windows and attaches the zip to a GitHub release. Run by hand only.
+# Running it again with the same version replaces that release.
+name: Release the demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version of the demo, for example 1.0.0. The release is tagged v1.0.0.'
+        required: true
+        type: string
+      draft:
+        description: 'Leave the release as a draft, to try the zip before publishing it.'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+# One run at a time for a version, as each replaces the release.
+concurrency:
+  group: release-${{ inputs.version }}
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      DRAFT: ${{ inputs.draft }}
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the version
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Give the version as three numbers, for example 1.0.0."
+            exit 1
+          fi
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Test
+        run: dotnet test --solution Vellum.Vorbis.Demo.slnx -c Release
+
+      # One program file that carries .NET with it, so nothing has to be installed.
+      - name: Build
+        run: >
+          dotnet publish Vellum.Vorbis.Demo -c Release -r win-x64 --self-contained -o out
+          -p:Version="$VERSION"
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+
+      # The library's license and NAudio's notice go wherever the binaries go.
+      - name: Zip
+        run: |
+          cp README.md LICENSE.md THIRD-PARTY-NOTICES.md out/
+          mkdir out/packages
+          cp packages/LICENSE.md out/packages/
+          cd out
+          7z a "../Vellum.Vorbis.Demo-$VERSION-win-x64.zip" .
+
+      # Only now that the new zip is built. The tag goes too, so that it names the commit built here.
+      - name: Remove the release being replaced
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release delete "v$VERSION" --yes
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            git push origin --delete "refs/tags/v$VERSION"
+          fi
+
+      - name: Create the release
+        run: |
+          zip="Vellum.Vorbis.Demo-$VERSION-win-x64.zip"
+          sha256sum "$zip" > "$zip.sha256"
+          flags=()
+          if [[ "$DRAFT" == "true" ]]; then flags+=(--draft); fi
+          gh release create "v$VERSION" "$zip" "$zip.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "Vellum.Vorbis Demo $VERSION" \
+            --notes "Windows x64. Unzip and run Vellum.Vorbis.Demo.exe; .NET does not need to be installed. The demo is MIT licensed; the Vellum.Vorbis library inside it is not open source, see packages/LICENSE.md in the zip." \
+            "${flags[@]}"

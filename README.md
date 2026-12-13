@@ -14,6 +14,10 @@ Export saves the open file as Ogg Vorbis: quality, sample rate, tags and name. T
 
 Preview, in the export dialog, encodes into memory and shows the size and average bitrate, then plays the original or the encode, switching between them on the same moment. Export writes the previewed bytes while the quality, sample rate and tags are still the same.
 
+## Download
+
+[Releases](https://github.com/VellumLibs/Vellum.Vorbis.Demo/releases) has a zip for Windows x64. Unzip it and run `Vellum.Vorbis.Demo.exe`; .NET does not need to be installed.
+
 ## Build and run
 
 It needs Windows and the .NET 10 SDK. From this folder:
